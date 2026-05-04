@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting…</title>
+    <script>
+      ;(() => {
+        const redirectPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
+        const segments = window.location.pathname.split('/').filter(Boolean)
+        const basePath = segments.length > 1 ? `/${segments[0]}/` : '/'
+
+        window.sessionStorage.setItem('3dwriter.redirect', redirectPath)
+        window.location.replace(basePath)
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>
