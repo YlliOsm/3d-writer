@@ -12,7 +12,7 @@ ENV VITE_API_URL=
 # fall back to serving a stub index so the compose stack still stands up.
 RUN if [ -f package.json ] && grep -q '"build"' package.json; then npm run build; else mkdir -p dist && echo '<!doctype html><title>TraceForge web pending</title>' > dist/index.html; fi
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY --from=build /src/dist /usr/share/nginx/html
 
 # SPA fallback + API proxy to the api service (single origin avoids CORS pain).
