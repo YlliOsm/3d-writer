@@ -1,0 +1,33 @@
+# TraceForge API + worker image (python:3.12-slim, deps from backend/requirements.txt)
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+# OpenCV (pulled in transitively by paddleocr's opencv-python) needs libGL.
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+# Install pinned dependencies first for layer caching.
+COPY backend/requirements.txt /app/backend/requirements.txt
+RUN pip install --disable-pip-version-check -r backend/requirements.txt
+
+# Paddle runtime: libpaddle needs libgomp (OpenMP) at import time. Kept in a
+# SEPARATE layer AFTER the pip layer on purpose - adding it to the apt layer
+# above would invalidate the cache and re-download the GB-scale paddle wheels.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+# paddle 2.6.2 imports pkg_resources at import time; python:3.12-slim stopped
+# shipping setuptools. Late layer again so the pip wheels stay cached.
+RUN pip install --disable-pip-version-check --no-deps setuptools==75.8.0
+
+# Backend package + tests (fixtures used by orchestrated golden tests).
+COPY backend /app/backend
+
+ENV PYTHONPATH=/app/backend
+EXPOSE 8000
+
+WORKDIR /app/backend
+
+# Default: uvicorn launch (compose `command:` overrides per service).
+CMD ["uvicorn", "traceforge.app:app", "--host", "0.0.0.0", "--port", "8000"]

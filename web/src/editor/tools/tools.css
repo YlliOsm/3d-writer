@@ -1,0 +1,85 @@
+/* Lane F2 tool toolbar + mini-form styles (scopes: .tf-toolbar, .tf-mini-form). */
+.tf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid var(--tf-border, #d4d4d8);
+  border-radius: 8px;
+  background: var(--tf-bg, #fafafa);
+}
+
+.tf-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.tf-tool {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tf-tool.is-active {
+  border-color: var(--tf-accent, #2563eb);
+  background: color-mix(in srgb, var(--tf-accent, #2563eb) 12%, transparent);
+}
+
+.tf-toolbar button[type='button']:not(.tf-tool) {
+  border: 1px solid var(--tf-border, #d4d4d8);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.tf-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tf-snap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.tf-num {
+  width: 70px;
+  padding: 2px 4px;
+}
+
+.tf-mini-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: end;
+  padding: 8px;
+  border: 1px solid var(--tf-accent, #2563eb);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tf-mini-form-floating {
+  flex-basis: 100%;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+}
+
+.tf-mini-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  gap: 2px;
+}
+
+.tf-mini-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

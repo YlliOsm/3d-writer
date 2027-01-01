@@ -6,8 +6,9 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "ci"
+
   - package-ecosystem: "npm"
-    directory: "/"
+    directory: "/web"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -17,3 +18,17 @@ updates:
       dev-dependencies:
         dependency-type: "development"
 
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "docker"
+    directory: "/deploy"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "docker"

@@ -1,0 +1,58 @@
+
+# TraceForge deployment (docs/ARCHITECTURE.md): API :8000, web build :3001,
+# backend worker sharing the same image/DB/raster volumes.
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    command: uvicorn traceforge.app:app --host 0.0.0.0 --port 8000
+    environment:
+      TRACEFORGE_DATA_DIR: /data
+      TRACEFORGE_HOST: 0.0.0.0
+      TRACEFORGE_PORT: "8000"
+    # Default binds the API to localhost only (VERIFY-T2 F7: no auth on the
+    # API — never expose it to the LAN unguarded). To reach it from other
+    # machines on your LAN, override the mapping, e.g. compose file override:
+    #   services: { api: { ports: ["8000:8000"] } }
+    # (i.e. drop the 127.0.0.1: prefix) — put a request-body-capping reverse
+    # proxy and network allowlist in front first.
+    ports:
+      - "127.0.0.1:8667:8000"
+    volumes:
+      - ../backend/data:/data
+      - uploads:/data/files
+      - paddle:/root/.paddleocr
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    command: python -m traceforge.worker
+    environment:
+      TRACEFORGE_DATA_DIR: /data
+    volumes:
+      - ../backend/data:/data
+      - uploads:/data/files
+      - paddle:/root/.paddleocr
+    depends_on:
+      - api
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    ports:
+      - "8666:80"
+    depends_on:
+      - api
+
+volumes:
+  uploads:
+  paddle:

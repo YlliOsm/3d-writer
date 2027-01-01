@@ -1,97 +1,96 @@
-# 3DWriter Studio
+# TraceForge Studio (3DWriter)
 
-A hardened offline-first alternative to `3dwriter.io` for turning a 3D printer into a pen plotter.
+**Scan-to-vector CAD + pen-plotter studio for 3D printers — in the browser, with an optional local Python backend.**
 
-## Current offline product baseline
+Live demo (GitHub Pages): **https://ylliosm.github.io/3d-writer/** — the Workspace and Font Lab run fully client-side in the browser; the TraceForge scan-to-vector tab needs the local backend (see [Quick start](#quick-start)).
 
-- Live plot preview with draggable text blocks
-- Uploaded font support for `ttf`, `otf`, `woff`, and `woff2`
-- Local system font import through the browser Local Font Access API when available
-- Hatch fill, outline, and outline-plus-fill plotting modes
-- Travel-order optimization handled in a Web Worker
-- Versioned project document export/import with embedded custom fonts
-- Autosave recovery with starter-project fallback instead of hard failure
-- Validation and clamping for machine geometry, feed rates, and block geometry
-- Strict macro safety mode with allowlisted pen macro commands on untrusted profiles
-- Bundled machine profiles and material presets
-- Calibration-sheet project generator
-- Batch-fill generation using token replacement and vertical spacing controls
-- Local diagnostics logging for runtime errors
+## What it does
 
-## Prelaunch verification
+### Pen-plotter workspace (client-side, no backend)
+Turn a 3D printer into a pen plotter — the successor of 3DWriter Studio:
 
-```bash
-npm run lint
-npm run test
-npm run build
-npm run test:smoke
-npm audit --omit=dev
+- Live SVG plot preview with draggable text blocks
+- Font library: bundled fonts, upload `ttf/otf/woff/woff2`, system fonts via Local Font Access API
+- Hatch fill, outline, and outline+fill modes; travel-order optimisation in a Web Worker
+- Machine profiles (origin, axis flips, feed rates, pen macros) with validation + clamping
+- Macro safety allowlist for untrusted profiles; calibration-sheet generator; batch fill with token replacement
+- Versioned project document export/import (v2, embedded fonts), IndexedDB autosave + recovery, diagnostics log
+- G-code output for GRBL-style machines
+
+### Font Maker (client-side, no backend)
+Create your own handwriting font by hand:
+
+1. Generate a print-ready template PDF (fiducials, guide lines, hint outlines; 94 char-set kits incl. Albanian, ligature cells)
+2. Photograph / scan the filled sheet — fiducial detection, homography warp, per-cell ink extraction
+3. Review glyphs, pick primary variants, erase + re-threshold
+4. Export `.ttf` (hand-rolled true-glyf serializer) or `.otf`, drop it into the plotter font library
+5. Multi-variant randomisation, ligatures and single-line (centreline) writing modes
+
+### TraceForge scan-to-vector editor (needs backend)
+- Import PDF / PNG / JPEG / TIFF → page detection + homography rectification → enhancement (denoise, illumination correction, adaptive/Otsu/Sauvola)
+- Region segmentation, primitive extraction (lines, arcs, circles with dash classification), geometry graph
+- Dimension parsing (linear / radius / diameter / angle / tolerance), OCR adapter (PaddleOCR, degrades to a stub when unavailable)
+- Calibration (2-point / dimension-reference, residuals, anisotropy), 18-type constraint solver with locked-dimension bit-exactness
+- Review workflow (approve/flag/reject, overlays) and exports: **SVG, vector PDF, DXF, HPGL, G-code**
+
+## Repository layout
+
+| Path | Contents |
+| :--- | :--- |
+| `web/` | React 19 + Vite 7 + TypeScript app (plotter workspace, Font Lab/Font Maker, TraceForge editor) |
+| `backend/` | FastAPI + Pydantic + SQLite job queue; processing stages (OpenCV, PyMuPDF, shapely, reportlab, ezdxf), exporters |
+| `deploy/` | Docker Compose stack (api, worker, web build served by nginx) |
+| `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (ADRs), [`SPEC.md`](docs/SPEC.md), [`STATUS.md`](docs/STATUS.md) (honest implementation matrix), [`ACCURACY.md`](docs/ACCURACY.md), [`FONTMAKER-CATALOG.md`](docs/FONTMAKER-CATALOG.md) |
+| `scripts/` | Charset-kit generator |
+
+## Quick start
+
+### Frontend only (Workspace + Font Lab — enough for the live demo)
+
+```sh
+cd web
+npm ci
+npm run dev        # http://localhost:5173
+npm run test       # vitest unit/integration suite
+npm run build      # production bundle in web/dist
 ```
 
-This repository currently has a small production dependency surface:
+### Full stack (adds the TraceForge scan-to-vector editor)
 
-- `react`
-- `react-dom`
-- `opentype.js`
-- `@fontsource/*` packages for self-hosted fonts
-
-Run the commands above in a Node 22 environment before you push to production.
-
-## Run it
-
-```bash
-npm install
-npm run dev
+```sh
+docker compose -f deploy/docker-compose.yml up --build
+# web: http://localhost:8666   api: http://127.0.0.1:8667 (localhost-bound, no auth)
 ```
 
-Build a production bundle with:
+Or run the backend directly (Python 3.12):
 
-```bash
-npm run build
+```sh
+cd backend
+pip install -r requirements.txt
+PYTHONPATH=. uvicorn traceforge.app:app --host 127.0.0.1 --port 8000
+PYTHONPATH=. python -m pytest tests/unit -q
 ```
 
-Lint the project with:
+The web client calls `VITE_API_URL` (default `http://localhost:8000`; empty string = same-origin `/api/...` behind the nginx proxy).
 
-```bash
-npm run lint
+## Status and limitations (honest notes)
+
+See [`docs/STATUS.md`](docs/STATUS.md) for the full matrix. Highlights:
+
+- Real-PaddleOCR accuracy is not yet measured on the dev host (no AVX2 → OCR adapter runs as a stub locally; it executes on the deploy target). Dimension values from scans stay "hypothesis-grade" until verified in the review UI.
+- The API has **no authentication** — it binds to localhost in compose; exposing it to a LAN requires a reverse proxy and allowlist.
+- Reference scan fixtures used by a few backend tests are not distributed in this repository; those tests skip automatically.
+- Planned (not implemented): multi-user/auth, PostgreSQL, Redis queue, batch processing, collaboration.
+
+## Tests
+
+```sh
+cd web && npm run test && npm run build     # 364 unit/integration tests (vitest)
+cd backend && python -m pytest tests/unit -q   # backend unit suite (pytest)
 ```
 
-Run the unit and integration suite with:
+GitHub Actions runs both on every push (`.github/workflows/ci.yml`); the Pages workflow builds `web/` with `VITE_BASE_PATH=/3d-writer/` and deploys `web/dist`.
 
-```bash
-npm run test
-```
+## License
 
-Run the browser smoke flow with:
-
-```bash
-npm run test:smoke
-```
-
-## Deploy
-
-### Recommended: Vercel
-
-This repo now includes `vercel.json` with a SPA rewrite so `/font-lab` resolves correctly on refresh.
-
-1. Import the repository into Vercel.
-2. Keep the default Vite build settings.
-3. Deploy.
-
-### Optional: GitHub Pages
-
-This repo now includes `public/404.html` as a redirect fallback and the app reads `import.meta.env.BASE_URL`, so project-site deploys are possible.
-
-Build for a project page with:
-
-```bash
-VITE_BASE_PATH=/your-repo-name/ npm run build
-```
-
-Then publish the `dist/` directory with GitHub Pages. Vercel is still the simpler option because it handles SPA rewrites directly without a base-path build.
-
-## Product direction
-
-- Layout coordinates use a top-left visual workspace; G-code output can be converted to either a top-left or bottom-left machine origin.
-- Imported regular fonts are plotted as outlines or hatch fills. Single-line fonts can still be uploaded if you want centerline-style lettering.
-- The current repo is Product 1: the offline/local-first tool. The next commercial steps are a shared plotter core, a prosumer web app, and a separate OEM/B2B surface built on the same engine contracts.
+MIT — see [LICENSE](LICENSE).

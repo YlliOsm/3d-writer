@@ -1,0 +1,108 @@
+:root {
+  --canvas: #ece7dc;
+  --panel: #fffdf7;
+  --surface-muted: #f2ede2;
+  --surface-hover: #e7dfd0;
+  --input: #ffffff;
+  --text: #322d26;
+  --text-strong: #181410;
+  --text-muted: #62594e;
+  --border: #cfc3b0;
+  --border-strong: #181410;
+  --shadow-block: rgba(24, 20, 16, 0.16);
+  --accent: #d9653b;
+  --accent-strong: #ff8b5c;
+  --accent-soft: rgba(217, 101, 59, 0.16);
+  --accent-ink: #181410;
+  --preview-frame: #f4efe6;
+  --preview-bed: #fffdf9;
+  --preview-grid: rgba(98, 89, 78, 0.18);
+  --preview-margin: rgba(217, 101, 59, 0.55);
+  --preview-draw: #181410;
+  --preview-travel: rgba(217, 101, 59, 0.55);
+  --preview-outline: rgba(24, 20, 16, 0.35);
+  --code-bg: #161311;
+  --code-text: #f4ede4;
+  --modal-scrim: rgba(24, 20, 16, 0.42);
+  --link: #8f2f12;
+  --link-hover: #5f1f0d;
+
+  font-family: 'Space Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+:root[data-theme='dark'] {
+  --canvas: #0e0c0a;
+  --panel: #181410;
+  --surface-muted: #26201a;
+  --surface-hover: #312821;
+  --input: #120f0c;
+  --text: #ddd3c6;
+  --text-strong: #fff9f1;
+  --text-muted: #b9ab99;
+  --border: #4a3e33;
+  --border-strong: #f4ede4;
+  --shadow-block: rgba(0, 0, 0, 0.42);
+  --accent: #ff9d73;
+  --accent-strong: #c75c32;
+  --accent-soft: rgba(255, 157, 115, 0.14);
+  --accent-ink: #fff9f1;
+  --preview-frame: #1b1612;
+  --preview-bed: #211a15;
+  --preview-grid: rgba(221, 211, 198, 0.12);
+  --preview-margin: rgba(255, 157, 115, 0.52);
+  --preview-draw: #fff9f1;
+  --preview-travel: rgba(255, 157, 115, 0.5);
+  --preview-outline: rgba(255, 249, 241, 0.3);
+  --code-bg: #0d0b09;
+  --code-text: #fff4e8;
+  --modal-scrim: rgba(0, 0, 0, 0.58);
+  --link: #ffb28d;
+  --link-hover: #ffd1ba;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 18%),
+    linear-gradient(90deg, rgba(24, 20, 16, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(24, 20, 16, 0.035) 1px, transparent 1px),
+    var(--canvas);
+  background-size:
+    100% 100%,
+    24px 24px,
+    24px 24px,
+    auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100vh;
+}

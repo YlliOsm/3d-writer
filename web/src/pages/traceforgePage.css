@@ -1,0 +1,211 @@
+/* TraceForge page layout (SPEC §7 three-region editor shell). */
+
+.traceforge-page {
+  display: grid;
+  grid-template-columns: minmax(230px, 320px) minmax(0, 1fr) minmax(220px, 320px);
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
+.tf-region {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tf-center {
+  overflow: hidden;
+}
+
+.tf-card {
+  border: 1px solid var(--border, #d8d2c8);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--surface, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tf-card h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #7a756b);
+}
+
+.tf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.tf-entity-tree {
+  max-height: 320px;
+}
+
+.tf-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.tf-item.is-active > button:first-child {
+  background: var(--accent-soft, #dbeafe);
+}
+
+.tf-tree-row,
+.tf-list button {
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 3px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  color: inherit;
+}
+
+.tf-tree-row:hover,
+.tf-list button:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.05));
+}
+
+.tf-tree-row.is-selected {
+  background: var(--accent-strong, #2563eb);
+  color: #fff;
+}
+
+.tf-confidence {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--danger, #dc2626);
+}
+
+.tf-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tf-muted {
+  color: var(--muted, #7a756b);
+  font-size: 0.85rem;
+}
+
+.tf-error {
+  color: var(--danger, #dc2626);
+  font-size: 0.85rem;
+}
+
+.tf-doc-actions {
+  padding: 8px 4px;
+}
+
+/* viewport */
+.viewport-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border, #d8d2c8);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  padding: 8px;
+}
+
+.viewport-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.viewport-toolbar button,
+.tf-card button,
+.tf-doc-actions button {
+  font: inherit;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d8d2c8);
+  background: var(--surface, #fff);
+  cursor: pointer;
+}
+
+.viewport-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.viewport-zoom-label {
+  color: var(--muted, #7a756b);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewport-canvas {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--viewport-void, #e2e8f0);
+  touch-action: none;
+  cursor: grab;
+}
+
+.viewport-canvas:active {
+  cursor: grabbing;
+}
+
+.viewport-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.viewport-empty {
+  padding: 16px;
+  color: var(--muted, #7a756b);
+}
+
+.raster-opacity-slider {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.hidden-visually {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 1100px) {
+  .traceforge-page {
+    grid-template-columns: 1fr;
+  }
+}
