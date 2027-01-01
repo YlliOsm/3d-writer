@@ -1,5 +1,5 @@
 # TraceForge web build (React/Vite) served by nginx (ADR-002: 3d-writer fork).
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /src
 # Pinned install comes from the committed lockfile.
 COPY web/package.json web/package-lock.json ./
